@@ -1,4 +1,9 @@
 # GridScope: Bangladesh Electricity Demand Forecasting
+[**Explore the interactive GridScope dashboard ↗**](https://rizafulislam.github.io/bangladesh-load-forecast/)
+
+Explore historical electricity demand in Bangladesh, compare
+forecasting models, evaluate prediction errors and export
+forecast data directly from your browser.
 
 GridScope forecasts electricity demand in Bangladesh. The browser dashboard predicts daily peaks 1–30 days ahead. The Python model forecasts demand hour by hour for the next day. Both use chronological splits and features available at forecast time. The results below report errors for the two tasks separately.
 
