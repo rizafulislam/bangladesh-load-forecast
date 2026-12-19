@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Bangladesh national electricity demand and compare daily peak load forecasts.">
+  <title>GridScope · Bangladesh Load Forecast</title>
+  <link rel="icon" href="assets/gridscope.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
+    <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5V19A9 3 0 0 0 21 19V5" /><path d="M3 12A9 3 0 0 0 21 12" /></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" /><path d="M16 18h.01" /></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to dashboard</a>
+  <header class="site-header">
+    <div class="frame masthead">
+      <a class="brand" href="#overview" aria-label="GridScope overview"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg></span> GridScope</a>
+      <nav class="navigation" aria-label="Dashboard sections">
+        <a class="nav-item selected" href="#overview" aria-current="location">Overview</a>
+        <a class="nav-item" href="#forecast">Forecast</a>
+        <a class="nav-item" href="#evaluation">Evaluation</a>
+        <a class="nav-item" href="#sources">Data &amp; methods</a>
+      </nav>
+      <span class="time-zone"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Asia/Dhaka</span>
+    </div>
+  </header>
+  <main id="main" class="frame content" tabindex="-1">
+    <header class="intro" id="overview">
+      <div>
+        <h1>Bangladesh Load Forecast</h1>
+        <p>Daily electricity demand in megawatts, with forecasts from a seasonal baseline and ridge regression.</p>
+      </div>
+      <button class="primary" id="upload-open" type="button"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> Upload CSV</button>
+    </header>
+    <section class="dataset-bar" aria-label="Data selection">
+      <div class="dataset-main">
+        <svg class="icon" aria-hidden="true"><use href="#i-data"/></svg>
+        <div class="dataset-copy" aria-live="polite">
+          <strong id="dataset-title">Loading grid data…</strong>
+          <div class="dataset-meta"><span id="dataset-detail">Reading the bundled observations</span><span class="dataset-status" id="dataset-badge" hidden></span></div>
+        </div>
+      </div>
+      <div class="dataset-actions"><label for="dataset">Dataset</label><select id="dataset"><option value="real">BPDB evening peak</option><option value="hourly" disabled>Power Grid daily maximum</option><option value="demo">Synthetic demo</option></select></div>
+    </section>
+    <p id="data-error" class="notice" role="alert" hidden></p>
+    <div class="report-body">
+      <section class="chart-card" id="forecast" aria-labelledby="chart-title">
+        <div class="card-head">
+          <div><h2 id="chart-title">Daily peak demand</h2><p id="chart-subtitle">Historical observations and model forecasts</p></div>
+          <div class="segmented" aria-label="Chart view"><button type="button" data-view="outlook" aria-pressed="true">Forecast</button><button type="button" data-view="history" aria-pressed="false">History</button><button type="button" data-view="backtest" aria-pressed="false">Backtest</button></div>
+        </div>
+        <div class="chart-controls">
+          <div id="date-controls">
+            <div class="control-label">History range</div>
+            <div class="segmented time-range" aria-label="History range"><button type="button" data-range="30">30D</button><button type="button" data-range="90">90D</button><button type="button" data-range="180">6M</button><button type="button" data-range="365">1Y</button><button type="button" data-range="0">All</button><button type="button" id="custom-open" data-range="custom">Custom</button></div>
+          </div>
+          <div id="horizon-control"><label class="control-label" for="horizon">Forecast horizon</label><select id="horizon"><option value="1">1 day</option><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select></div>
+        </div>
+        <div class="legend" id="legend" aria-label="Visible chart series"></div>
+        <div class="chart-wrap" id="chart-wrap" data-loading="true">
+          <canvas id="plot" tabindex="0" aria-label="Daily demand chart. Use left and right arrow keys to inspect values." role="img"></canvas>
+          <div class="chart-tip" id="chart-tip" hidden></div>
+          <p id="chart-state" class="chart-state" role="status">Loading grid observations…</p>
+        </div>
+        <div class="chart-foot"><span id="chart-foot-text">Daily peak power in megawatts</span><button class="text-button" type="button" id="download-chart" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Export chart CSV</button></div>
+        <details id="chart-values" class="chart-values"><summary>View plotted values</summary><div id="values-body" class="table-scroll"></div></details>
+      </section>
+      <aside class="stats" aria-labelledby="snapshot-title">
+        <h2 id="snapshot-title">Demand summary</h2>
+        <div class="latest-stat">
+          <div class="stat-top">Latest demand</div><div class="stat-value" id="latest">—</div><div class="stat-note" id="latest-note">Most recent observation</div>
+        </div>
+        <dl class="stat-list">
+          <div class="stat"><dt class="stat-top">Peak in selected range</dt><dd><div class="stat-value" id="peak">—</div><div class="stat-note" id="peak-note">Daily peak demand</div></dd></div>
+          <div class="stat"><dt class="stat-top">Days in selected range</dt><dd><div class="stat-value" id="days">—</div><div class="stat-note" id="days-note">Daily observations</div></dd></div>
+          <div class="stat"><dt class="stat-top">Lowest holdout MAE</dt><dd><div class="stat-value" id="best">—</div><div class="stat-note" id="best-note">Calculating model scores</div></dd></div>
+        </dl>
+      </aside>
+    </div>
+      <section class="eval-card" id="evaluation" aria-labelledby="eval-title">
+        <div class="card-head">
+          <div><h2 id="eval-title">Model evaluation</h2><p id="split-line">Chronological holdout · first 80% train, final 20% test</p></div>
+          <span id="lead-badge" class="lead-value">14-day lead</span>
+        </div>
+        <div class="evaluation-data"><div class="table-scroll"><table class="eval-table"><thead><tr><th scope="col">Model</th><th scope="col" title="Mean absolute error">MAE <span>MW</span></th><th scope="col" title="Root mean squared error">RMSE <span>MW</span></th><th scope="col" title="Mean absolute percentage error">MAPE <span>%</span></th></tr></thead><tbody id="score-body"></tbody></table></div>
+        <div class="evaluation-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span id="evaluation-note">Forecasts are scored against the same holdout dates. Lower is better.</span></div>
+        </div>
+      </section>
+      <section class="sources-card" id="sources" aria-labelledby="sources-title">
+        <div class="card-head"><h2 id="sources-title">Data &amp; methods</h2></div>
+        <div id="provenance">
+          <h3>Electricity datasets</h3>
+          <p>The default forecasts BPDB’s reported national <strong>evening peak demand at the generation end</strong>. The alternate Power Grid dataset uses the largest valid reported demand reading each day, including half-hour readings where available. Both measure power in MW, and each is evaluated separately. Historical generation follows the selected dataset’s own peak definition.</p>
+          <ul>
+            <li><strong>BPDB / National Load Dispatch Center.</strong> The public archive lists per-day reports. The downloadable CC BY 4.0 extraction by M. M. Rahman and M. R. Islam covers 21 November 2019 to 3 August 2026. The app bundles 1,477 valid demand dates from 1 July 2022 to 3 August 2026, with 18 missing calendar dates. It uses reported evening generation for the optional generation trace. <a class="source-link" href="https://misc.bpdb.gov.bd/daily-generation-archive">BPDB archive</a> · <a class="source-link" href="https://doi.org/10.17632/yp5y4thtfm.1">Dataset record</a> · <a class="source-link" href="https://data.mendeley.com/public-api/zip/yp5y4thtfm/download/1">Source ZIP</a> · <a class="source-link" href="data/grid-daily.csv" download>Prepared CSV</a></li>
+            <li><strong>Power Grid Bangladesh PLC.</strong> The grid operator’s public tables were compiled by M. I. Shekh and R. H. Rafi. The verified CC BY 4.0 raw CSV has 94,934 readings from 17 April 2015 to 8 March 2026. The app bundles 1,250 dates from 1 July 2022 to 8 March 2026. It requires at least 23 valid clock hours per day, removes readings where demand differs from generation plus reported shedding by more than the greater of 400 MW or 5%, and takes each series’ maximum separately. There are 97 missing calendar dates. The earlier UCI workbook and Zenodo files were also downloaded and checked. <a class="source-link" href="https://erp.powergrid.gov.bd/w/generations/view_generations_bn">Power Grid tables</a> · <a class="source-link" href="https://doi.org/10.17632/vpk8spw2mm.1">Dataset record</a> · <a class="source-link" href="https://data.mendeley.com/public-api/zip/vpk8spw2mm/download/1">Source ZIP</a> · <a class="source-link" href="data/grid-hourly-max.csv" download>Prepared CSV</a> · <a class="source-link" href="https://doi.org/10.24432/C59P6V">UCI</a> · <a class="source-link" href="https://doi.org/10.5281/zenodo.21686943">Zenodo</a></li>
+          </ul>
+          <h3>Weather and calendar</h3>
+          <p>Open-Meteo’s ERA5 Historical Weather API provided daily maximum temperature (°C) and daily precipitation (mm) for Dhaka (23.81° N, 90.41° E), dated in Asia/Dhaka. The downloaded JSON spans 21 November 2019 to 3 August 2026 and covers every retained electricity date. ERA5 is gridded reanalysis and Dhaka represents only one location. Weekdays and annual seasonality are computed from the calendar dates. The Ministry of Public Administration publishes downloadable holiday notices, including amendments. Holiday and Eid flags are outside this prototype because they need a verified date series and prospective coverage. <a class="source-link" href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo archive</a> · <a class="source-link" href="https://mopa.gov.bd/pages/public-holiday?archived=true">Government holiday archive</a></p>
+          <details>
+            <summary>Model specification and limitations</summary>
+            <h3>How the models forecast</h3>
+            <p>The weekly seasonal naïve model repeats the most recent available observation on each target weekday, searching up to four weeks back and falling back to demand on the forecast origin if needed. The ridge model fits a separate regularized regression for every lead from 1 to 30 days. It uses demand on the forecast origin, 1- and 7-day lags, 7- and 28-day trailing averages, weather recorded on the origin date, and the target’s weekday and annual cycle. Weather at the target date and generation values are excluded from the features. No future weather feed is needed.</p>
+            <h3>How the backtest works</h3>
+            <p>The earliest 80% of observed dates are used for training. Model weights and scaling are frozen before the holdout. For each lead, the holdout rolls the forecast origin forward and uses observations available by that origin. Both models are scored on the same target dates where the origin and target exist. MAE is mean absolute error, RMSE is the square root of mean squared error, and MAPE averages absolute percentage error over strictly positive observations. Forecasts extending beyond the dataset refit the ridge model on all eligible observations. The history range changes the chart and range statistics only.</p>
+            <h3>How to read the results</h3>
+            <p>Earlier dispatch reporting commonly equated demand with generation, so both bundled series start in July 2022. Recorded grid demand can differ from unconstrained demand during curtailment, and reporting or extraction changes can affect comparisons. Gaps remain unfilled on the charts. The datasets are dated snapshots with no live updates. Forecast dates begin after the last observation in the selected snapshot, and the plots show point estimates. The synthetic demo is generated for testing. Uploaded series are labelled as user-provided.</p>
+            <p><a class="source-link" href="data/coverage.json" download>Download coverage and input checksums</a> · <a class="source-link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+          </details>
+        </div>
+      </section>
+    <footer class="site-footer"><span>GridScope</span><span>Dates shown in Asia/Dhaka</span></footer>
+  </main>
+  <dialog id="upload-dialog" aria-labelledby="upload-heading">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-head"><div><h2 id="upload-heading">Upload daily load data</h2><p>CSV files are processed in this browser for the current session.</p></div><button type="submit" value="cancel" class="close" aria-label="Close upload dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <label class="file-label" for="file"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> Choose a CSV file</label><input type="file" id="file" accept=".csv,text/csv">
+      <p>Use <code>date</code> (YYYY-MM-DD) and <code>demand_mw</code> with at least 60 unique daily dates. Optional fields are <code>generation_mw</code>, <code>temp_max_c</code> and <code>precipitation_mm</code>.</p>
+      <a class="source-link" href="data/sample-upload.csv" download>Download synthetic sample CSV</a>
+      <p id="upload-error" class="notice" role="alert" hidden></p>
+      <div class="dialog-buttons"><button type="submit" value="cancel" class="secondary">Cancel</button><button type="button" id="import" class="primary">Use dataset</button></div>
+    </form>
+  </dialog>
+  <dialog id="date-dialog" aria-labelledby="date-heading">
+    <form method="dialog" class="dialog-form" id="date-form">
+      <div class="dialog-head"><div><h2 id="date-heading">Choose a date range</h2><p>Dates follow the Bangladesh calendar.</p></div><button type="submit" value="cancel" class="close" aria-label="Close date range dialog" formnovalidate><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div class="date-fields"><label>Start date<input id="range-start" type="date" required></label><label>End date<input id="range-end" type="date" required></label></div>
+      <p id="date-error" class="notice" role="alert" hidden></p>
+      <div class="dialog-buttons"><button type="submit" value="cancel" class="secondary" formnovalidate>Cancel</button><button type="submit" value="apply" class="primary">Apply range</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "real": {
+    "start": "2022-07-01",
+    "end": "2026-08-03",
+    "count": 1477,
+    "weather_days": 1477,
+    "calendar_gaps": 18,
+    "days_with_23_hours": 0
+  },
+  "hourly": {
+    "start": "2022-07-01",
+    "end": "2026-03-08",
+    "count": 1250,
+    "weather_days": 1250,
+    "calendar_gaps": 97,
+    "days_with_23_hours": 1250
+  },
+  "hourly_quality": {
+    "input_rows_in_period": 32291,
+    "balance_failures": 78,
+    "insufficient_day_coverage": 97
+  },
+  "input_sha256": {
+    "bpdb": "b261eee6d9868b0028ded237a2416f8ce1a93e9f9e669ee2b00bf5f3de4bb288",
+    "hourly": "05c2350f5f3eb398d0b5ca9e9fcdcad31509fa6e1340f8fcef15ec64cbee4dc3",
+    "weather": "095fe95512621f57b0741a4be08702a827fb0505829a9fc80103c9843cee0ca9"
+  }
+}

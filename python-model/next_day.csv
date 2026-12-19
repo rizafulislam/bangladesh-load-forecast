@@ -1,0 +1,25 @@
+datetime,forecast_mw,method
+2026-03-09 00:00:00+06:00,12668.3,unvalidated_midpoint_23h_actual_01h_forecast
+2026-03-09 01:00:00+06:00,12202.6,gradient_boosting
+2026-03-09 02:00:00+06:00,11796.5,gradient_boosting
+2026-03-09 03:00:00+06:00,11872.6,gradient_boosting
+2026-03-09 04:00:00+06:00,11994.7,gradient_boosting
+2026-03-09 05:00:00+06:00,11231.5,gradient_boosting
+2026-03-09 06:00:00+06:00,10740.6,gradient_boosting
+2026-03-09 07:00:00+06:00,10630.1,gradient_boosting
+2026-03-09 08:00:00+06:00,10945.7,gradient_boosting
+2026-03-09 09:00:00+06:00,11560.2,gradient_boosting
+2026-03-09 10:00:00+06:00,11847.6,gradient_boosting
+2026-03-09 11:00:00+06:00,12175.8,gradient_boosting
+2026-03-09 12:00:00+06:00,12505.4,gradient_boosting
+2026-03-09 13:00:00+06:00,12973.4,gradient_boosting
+2026-03-09 14:00:00+06:00,13025.1,gradient_boosting
+2026-03-09 15:00:00+06:00,13004.6,gradient_boosting
+2026-03-09 16:00:00+06:00,12874.0,gradient_boosting
+2026-03-09 17:00:00+06:00,13095.9,gradient_boosting
+2026-03-09 18:00:00+06:00,12868.8,gradient_boosting
+2026-03-09 19:00:00+06:00,13538.9,gradient_boosting
+2026-03-09 20:00:00+06:00,13654.1,gradient_boosting
+2026-03-09 21:00:00+06:00,13768.2,gradient_boosting
+2026-03-09 22:00:00+06:00,13654.1,gradient_boosting
+2026-03-09 23:00:00+06:00,13024.5,gradient_boosting

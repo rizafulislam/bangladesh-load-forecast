@@ -1,0 +1,4 @@
+Test period 2025-03-09 00:00:00+06:00 through 2026-03-08 23:00:00+06:00
+Raw rows, off-hour, duplicate hourly, screened hourly, absent hourly, train, test, paired: 94934 4439 0 18 4982 82086 8391 8387
+forecast MAE 536.8866450686429 RMSE 794.6321378880286 01-23 peak MAE 560.3785401264278 complete days 357
+last_week MAE 986.3695004173125 RMSE 1366.624149979264 01-23 peak MAE 922.0868347338935 complete days 357
